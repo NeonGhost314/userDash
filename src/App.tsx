@@ -1,110 +1,76 @@
+/**
+ * User Dashboard Application
+ * 
+ * A React + TypeScript application that fetches and displays user data from an API.
+ * Features:
+ * - Fetches users from jsonplaceholder API
+ * - Displays users in expandable cards
+ * - Real-time search/filter by name, username, or email
+ * - Loading and error states
+ * 
+ * Learning concepts demonstrated:
+ * - TypeScript interfaces and type safety
+ * - Async/await and Promise handling
+ * - React hooks (useState, useEffect)
+ * - Component composition
+ * - Conditional rendering
+ * - Event handling
+ * - Array filtering
+ */
+
 import { useState, useEffect } from 'react';
-
-interface Geo {
-    lat: number;
-    lng: number;
-}
-
-interface Address {
-    street: string;
-    suite?: string;
-    city: string;
-    zipcode: string;
-    geo: Geo;
-}
-
-interface Company {
-    name: string;
-    catchPhrase: string;
-    bs: string;
-}
-
-export interface User {
-    id: number;
-    name: string;
-    username: string;
-    email: string;
-    address: Address;
-    phone: string;
-    website: string;
-    company?: Company;
-}
-
-const url = "https://jsonplaceholder.typicode.com/users";
-
-async function getUsers(): Promise<User[]> {
-    try {
-        const response = await fetch(url);
-        const result = await response.json() as User[];
-        return result;
-    } catch (error) {
-        return [];
-    }
-}
-
-function UserCard({ user }: { user: User }) {
-    const [isExpanded, setIsExpanded] = useState(false);
-
-    return (
-        <div
-            onClick={() => setIsExpanded(!isExpanded)}
-            style={{
-                border: '1px solid #ccc',
-                borderRadius: '8px',
-                padding: '16px',
-                width: '250px',
-                boxShadow: '0 2px 4px rgba(0,0,0,0.1)',
-                cursor: 'pointer',
-                transition: 'all 0.3s ease'
-            }}
-        >
-            <h3 style={{ margin: '0 0 10px 0' }}>{user.name}</h3>
-            <p style={{ margin: '5px 0', color: '#666' }}>@{user.username}</p>
-            <p style={{ margin: '5px 0' }}>📞 {user.phone}</p>
-
-            {isExpanded && (
-                <div style={{ marginTop: '15px', paddingTop: '15px', borderTop: '1px solid #eee' }}>
-                    <p style={{ margin: '5px 0' }}><strong>Email:</strong> {user.email}</p>
-                    <p style={{ margin: '5px 0' }}><strong>Website:</strong> {user.website}</p>
-
-                    <div style={{ marginTop: '10px' }}>
-                        <strong>Address:</strong>
-                        <p style={{ margin: '2px 0', fontSize: '14px' }}>{user.address.street}</p>
-                        {user.address.suite && <p style={{ margin: '2px 0', fontSize: '14px' }}>{user.address.suite}</p>}
-                        <p style={{ margin: '2px 0', fontSize: '14px' }}>{user.address.city}, {user.address.zipcode}</p>
-                    </div>
-
-                    {user.company && (
-                        <div style={{ marginTop: '10px' }}>
-                            <strong>Company:</strong>
-                            <p style={{ margin: '2px 0', fontSize: '14px' }}>{user.company.name}</p>
-                            <p style={{ margin: '2px 0', fontSize: '14px', fontStyle: 'italic', color: '#666' }}>
-                                "{user.company.catchPhrase}"
-                            </p>
-                        </div>
-                    )}
-                </div>
-            )}
-        </div>
-    );
-}
+import type { User } from './types/User';
+import { getUsers } from './services/api';
+import { UserCard } from './components/UserCard';
+import './App.css';
 
 function App() {
+    // State: Data that React watches and re-renders when it changes
+
+    // Stores all users fetched from the API
     const [users, setUsers] = useState<User[]>([]);
+
+    // Tracks loading state (true while fetching, false after)
     const [isLoading, setIsLoading] = useState<boolean>(true);
+
+    // Stores the current search input value
     const [searchValue, setSearchValue] = useState<string>("");
 
+    // Stores error message if API call fails (null if no error)
+    const [error, setError] = useState<string | null>(null);
+
+    // useEffect: Runs side effects (like API calls) when component mounts
+    // The empty array [] means "run only once when component first appears"
     useEffect(() => {
-        // This runs once when the component first appears
-        getUsers().then((data) => {
-            setUsers(data);
-            setIsLoading(false);
-        });
-    }, []); // The empty array [] means "run only once on mount"
+        // getUsers() is async and returns Promise<User[]>
+        // We use .then() to handle the resolved promise
+        // We use .catch() to handle any errors
+
+        getUsers()
+            .then((data: User[]) => {
+                // Success: Update users state with fetched data
+                setUsers(data);
+                setIsLoading(false);
+            })
+            .catch((err: unknown) => {
+                // Error: Store error message and stop loading
+                if (err instanceof Error) {
+                    setError(err.message);
+                } else {
+                    setError(String(err));
+                }
+                setIsLoading(false);
+            });
+    }, []); // Empty dependency array = run once on mount
 
     // Filter users based on search value
+    // This runs every time the component re-renders (when users or searchValue changes)
+    // .filter() creates a new array with only matching users
     const filteredUsers = users.filter((user) => {
         const search = searchValue.toLowerCase();
+
+        // Return true if search text appears in name OR email OR username
+        // .includes() checks if a string contains another string
         return (
             user.name.toLowerCase().includes(search) ||
             user.email.toLowerCase().includes(search) ||
@@ -112,33 +78,57 @@ function App() {
         );
     });
 
+    // Early returns: Show different UI based on state
+    // Check loading first, then error, then show main UI
+
     if (isLoading) {
-        return <div>Loading...</div>;
+        return <div className="app__loading">Loading...</div>;
     }
 
+    if (error) {
+        return (
+            <div className="app__error">
+                <h1>Error</h1>
+                <p>{error}</p>
+            </div>
+        );
+    }
+
+    // Main UI: Search input and user cards
     return (
-        <div style={{ padding: '20px' }}>
-            <h1>User Dashboard</h1>
-            
+        <div className="app">
+            <h1 className="app__title">User Dashboard</h1>
+
+            {/* Controlled input: value comes from state, onChange updates state */}
+            {/* This makes the input update in real-time as you type */}
             <input
                 type="text"
                 placeholder="Search by name, username, or email..."
                 value={searchValue}
+                // e.target.value is the new text in the input
+                // setSearchValue updates state → React re-renders → filter recalculates
                 onChange={(e) => setSearchValue(e.target.value)}
-                style={{
-                    width: '100%',
-                    maxWidth: '500px',
-                    padding: '10px',
-                    fontSize: '16px',
-                    border: '1px solid #ccc',
-                    borderRadius: '4px',
-                    marginBottom: '20px'
-                }}
+                className="app__search"
             />
 
-            <p>Found {filteredUsers.length} users</p>
+            <p className="app__count">Found {filteredUsers.length} users</p>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
+            {/* Conditional messages for edge cases */}
+
+            {/* If API returned 0 users */}
+            {users.length === 0 && (
+                <p className="app__message">No users loaded from the API.</p>
+            )}
+
+            {/* If search has no results */}
+            {users.length > 0 && filteredUsers.length === 0 && searchValue !== "" && (
+                <p className="app__message">No results found for "{searchValue}"</p>
+            )}
+
+            {/* Render user cards */}
+            {/* .map() transforms each user into a <UserCard> component */}
+            {/* key={user.id} helps React track which card is which for efficient updates */}
+            <div className="app__cards">
                 {filteredUsers.map((user) => (
                     <UserCard key={user.id} user={user} />
                 ))}

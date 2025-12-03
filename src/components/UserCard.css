@@ -1,0 +1,51 @@
+.user-card {
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    padding: 16px;
+    width: 250px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.user-card:hover {
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+    transform: translateY(-2px);
+}
+
+.user-card__name {
+    margin: 0 0 10px 0;
+}
+
+.user-card__username {
+    margin: 5px 0;
+    color: #666;
+}
+
+.user-card__phone {
+    margin: 5px 0;
+}
+
+.user-card__details {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+
+.user-card__details p {
+    margin: 5px 0;
+}
+
+.user-card__section {
+    margin-top: 10px;
+}
+
+.user-card__text {
+    margin: 2px 0;
+    font-size: 14px;
+}
+
+.user-card__catchphrase {
+    font-style: italic;
+    color: #666;
+}

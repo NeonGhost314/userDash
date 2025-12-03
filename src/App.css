@@ -1,0 +1,53 @@
+.app {
+    padding: 20px;
+}
+
+.app__title {
+    margin-bottom: 20px;
+}
+
+.app__search {
+    width: 100%;
+    max-width: 500px;
+    padding: 10px;
+    font-size: 16px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    margin-bottom: 20px;
+}
+
+.app__search:focus {
+    outline: none;
+    border-color: #4CAF50;
+    box-shadow: 0 0 5px rgba(76, 175, 80, 0.3);
+}
+
+.app__count {
+    margin-bottom: 20px;
+}
+
+.app__message {
+    color: #666;
+    font-size: 18px;
+}
+
+.app__cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.app__loading {
+    padding: 20px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.app__error {
+    padding: 20px;
+    color: red;
+}
+
+.app__error h1 {
+    margin-top: 0;
+}
